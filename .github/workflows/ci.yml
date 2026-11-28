@@ -1,0 +1,47 @@
+name: ci
+
+# A successful build and HTTP 200 do not show that the wasm client loads: a new
+# compiler release can add WASI imports that only fail in the browser. This
+# scaffolds a new app from this commit and checks it in headless Chrome.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  scaffold-in-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install machin + zig
+        run: |
+          set -euo pipefail
+          ZIG=0.13.0
+          curl -sSfL "https://ziglang.org/download/${ZIG}/zig-linux-x86_64-${ZIG}.tar.xz" | tar -xJ -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/zig-linux-x86_64-${ZIG}" >> "$GITHUB_PATH"
+          curl -fsSL https://raw.githubusercontent.com/javimosch/machin/main/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build the CLI
+        run: ./build.sh
+
+      - name: Scaffold and build a new app
+        run: |
+          set -euo pipefail
+          ./machin-web-ui init "$RUNNER_TEMP/demo"
+          MACHIN_WEB_UI="$PWD/machin-web-ui" "$RUNNER_TEMP/demo/build.sh"
+
+      # verify fails on any uncaught exception in the page, a wasm LinkError included
+      - name: Load it in headless Chrome
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/demo"
+          ./app --port 48100 > app.log 2>&1 &
+          APP=$!
+          trap 'kill $APP' EXIT
+          curl -sSf --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null http://127.0.0.1:48100/
+          "$GITHUB_WORKSPACE/machin-web-ui" verify --url http://127.0.0.1:48100/

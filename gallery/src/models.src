@@ -73,7 +73,7 @@ func tbl_markup(col, asc) (h) {
     for _, r := range idx {
         rows = append(rows, ui_tr(ui_td(ui_esc(data[r * 3])) + ui_td(ui_esc(data[r * 3 + 1])) + ui_td(ui_esc(data[r * 3 + 2]))))
     }
-    h = ui_data_table([]string{"app", "domain", "reqs"}, rows, col, asc, "sort_by")
+    h = ui_data_table([]string{"app", "domain", "reqs"}, rows, col, asc, "table_sort")
 }
 
 // one gallery tile: an anchored wrapper around a card ("wide" spans 2 columns)

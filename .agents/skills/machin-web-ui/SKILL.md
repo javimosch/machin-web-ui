@@ -37,7 +37,7 @@ machin-web-ui verify       # drive headless Chrome (CDP, pure MFL) and prove the
 
 ```sh
 machin-web-ui init my-app          # isomorphic app (SSR + wasm) + theme.json, builds out of the box
-cd my-app && ./build.sh && ./app   # http://localhost:48100
+cd my-app && ./build.sh && ./app   # http://localhost:48100 (loopback only; --host 0.0.0.0 to expose)
 machin-web-ui add dialog table     # vendor component source into ./components/ (you own it)
 ```
 

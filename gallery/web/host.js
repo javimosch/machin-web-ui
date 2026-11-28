@@ -21,8 +21,12 @@ const env = {
   after: (ms, key) => { setTimeout(() => instance.exports.timer_fired?.(BigInt(key)), Number(ms)); },
   tab_mark: (nav, idx, onCls, offCls) => { [...document.getElementById(cstr(nav)).children].forEach((el, i) => { el.className = i === Number(idx) ? cstr(onCls) : cstr(offCls); }); },
 };
-// no-op WASI shim (imported but never called)
-const wasi = { fd_write: () => 0, fd_seek: () => 0, fd_close: () => 0, fd_fdstat_get: () => 0 };
+// WASI shim. Which wasi_snapshot_preview1 functions the wasm imports depends on
+// the compiler version, so any name resolves to a no-op returning 0 (success).
+// The environment is reported as empty: both sizes must be written.
+const wasi = new Proxy({
+  environ_sizes_get: (count, size) => { const v = new DataView(mem.buffer); v.setUint32(count, 0, true); v.setUint32(size, 0, true); return 0; },
+}, { get: (t, k) => t[k] ?? (() => 0), has: () => true });
 
 const { instance } = await WebAssembly.instantiateStreaming(fetch('app.wasm'), { env, wasi_snapshot_preview1: wasi });
 mem = instance.exports.memory;

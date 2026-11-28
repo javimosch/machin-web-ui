@@ -4,6 +4,7 @@ An isomorphic machin app: one binary = CLI + HTTP server + reactive wasm UI,
 styled by machin-web-ui's pure-MFL Tailwind engine. No Node.
 
 - Build: `./build.sh` (needs `machin`, `zig`, `machin-web-ui` on PATH).
+- `./app` binds `127.0.0.1`; pass `--host 0.0.0.0` to expose it.
 - Components you own live in `components/` — add more with `machin-web-ui add <name>`.
 - Write Tailwind classes in any `.src`; `build.sh` regenerates `web/tw.css`.
 - Rebrand via `theme.json` (semantic tokens); `machin-web-ui theme check theme.json`.

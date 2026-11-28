@@ -82,7 +82,7 @@ export func toast_dismiss(arg) { toast_drop(int(arg)) }
 var sort_col = 0
 var sort_asc = true
 
-export func sort_by(arg) {
+export func table_sort(arg) {
     c := int(arg)
     if c == sort_col { sort_asc = sort_asc == false }
     else { sort_col = c  sort_asc = true }

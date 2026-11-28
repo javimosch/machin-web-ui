@@ -101,9 +101,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // sortable data table: initial asc by app; click reqs -> numeric asc; again -> desc
   r.sortFirst0 = await ev(`document.querySelector('#dtable tbody tr td').textContent`);
-  await ev(`document.querySelector('#dtable [data-action="sort_by"][data-arg="2"]').click()`); await sleep(100);
+  await ev(`document.querySelector('#dtable [data-action="table_sort"][data-arg="2"]').click()`); await sleep(100);
   r.sortNumAsc = await ev(`document.querySelector('#dtable tbody tr td').textContent`);
-  await ev(`document.querySelector('#dtable [data-action="sort_by"][data-arg="2"]').click()`); await sleep(100);
+  await ev(`document.querySelector('#dtable [data-action="table_sort"][data-arg="2"]').click()`); await sleep(100);
   r.sortNumDesc = await ev(`document.querySelector('#dtable tbody tr td').textContent`);
   r.errors = errs;
   // theme switcher: pre-generated stylesheets swapped by the host

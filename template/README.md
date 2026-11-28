@@ -23,6 +23,9 @@ build.sh          css scan -> embed assets -> wasm client -> native server
 ./app             # http://localhost:48100
 ```
 
+The server listens on `127.0.0.1` only. To expose it (another machine, a
+container's published port), widen it explicitly: `./app --host 0.0.0.0`.
+
 ## How it works
 
 - **One view, both sides.** `app_view()` in `models.src` renders the page.
