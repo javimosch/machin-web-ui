@@ -298,7 +298,7 @@ func cmd_verify(a) {
     port := 48100
     shot := ""
     cport := 9333
-    started := false
+    app_pid := 0
     i := 2
     while i < len(a) {
         if a[i] == "--url" { i = i + 1  if i < len(a) { url = a[i] } }
@@ -311,8 +311,16 @@ func cmd_verify(a) {
     if len(url) == 0 {
         app := env("APP")
         if len(app) == 0 { app = "./app" }
-        system(app + " --port " + str(port) + " >/dev/null 2>&1 &")
-        started = true
+        // a busy port would mean checking whatever is already there and calling it a pass
+        fd := dial("127.0.0.1", port)
+        if fd >= 0 {
+            close(fd)
+            println("{\"ok\":false,\"error\":\"port " + str(port) + " is already in use: stop that server, pick another --port, or check it with --url\"}")
+            exit(1)
+        }
+        // keep the pid, so exactly the process started here is the one stopped
+        _, out, _ := exec(app + " --port " + str(port) + " >/dev/null 2>&1 & echo $!")
+        app_pid = parse_int(trim(out))
         sleep(1200)
         url = "http://localhost:" + str(port) + "/"
     }
@@ -320,7 +328,7 @@ func cmd_verify(a) {
     println(report)
     system("pkill -f \"remote-debugging-port=" + str(cport) + "\" >/dev/null 2>&1")
     system("rm -rf /tmp/mwu-verify-" + str(cport) + " >/dev/null 2>&1")
-    if started { system("pkill -f \"--port " + str(port) + "\" >/dev/null 2>&1") }
+    if app_pid > 1 { system("kill " + str(app_pid) + " >/dev/null 2>&1") }
     if passed == false { exit(1) }
 }
 
